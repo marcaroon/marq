@@ -12,7 +12,7 @@ use music::{Track, TrackId};
 use tokio::sync::mpsc;
 
 use crate::playback::PlaybackEvent;
-use crate::{Cover, Io, Playback, PlaybackState, Queue, Repeat, Sonora, join};
+use crate::{Cover, Io, Marq, Playback, PlaybackState, Queue, Repeat, join};
 
 #[cfg(any(target_os = "linux", target_os = "freebsd"))]
 mod mpris;
@@ -24,8 +24,8 @@ use self::souvlaki::Controls;
 #[cfg(any(target_os = "linux", target_os = "freebsd"))]
 use mpris::Controls;
 
-const BUS_NAME: &str = "sonora";
-const DISPLAY_NAME: &str = "Sonora";
+const BUS_NAME: &str = "marq";
+const DISPLAY_NAME: &str = "MARQ";
 /// How far the position may stray from where steady playback would have put it before the
 /// widget is told the track was seeked.
 const SEEK_SLACK: Duration = Duration::from_secs(2);
@@ -76,10 +76,10 @@ pub fn attach(hwnd: Option<*mut c_void>, cx: &mut App) {
         }
     };
 
-    let sonora = Sonora::global(cx);
-    let playback = sonora.playback.clone();
-    let queue = sonora.queue.clone();
-    let cover = sonora.cover.clone();
+    let marq = Marq::global(cx);
+    let playback = marq.playback.clone();
+    let queue = marq.queue.clone();
+    let cover = marq.cover.clone();
     let io = Io::global(cx);
     let remote = cx.new(|cx| Remote::new(controls, receiver, playback, queue, cover, io, cx));
     remote.update(cx, |remote, cx| remote.publish(cx));
@@ -359,7 +359,7 @@ fn is_remote(cover: &str) -> bool {
 async fn artwork(url: &str) -> Result<PathBuf> {
     let dir = dirs::cache_dir()
         .unwrap_or_else(std::env::temp_dir)
-        .join("sonora")
+        .join("marq")
         .join(ARTWORK);
     let mut hasher = DefaultHasher::new();
     url.hash(&mut hasher);

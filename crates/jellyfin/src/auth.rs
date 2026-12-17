@@ -5,7 +5,7 @@ use music::{credentials, escape};
 use serde::{Deserialize, Serialize};
 
 /// What Jellyfin's dashboard lists the session under.
-const CLIENT: &str = "Sonora";
+const CLIENT: &str = "MARQ";
 
 /// A Jellyfin sign-in as it is kept on disk. The password is never kept: the server hands out
 /// an access token for it, and that token is what every later request carries.
@@ -27,7 +27,7 @@ pub struct Credentials {
 
 /// A fresh device id, made once per sign-in.
 pub fn device_id() -> String {
-    format!("sonora-{:016x}", fastrand::u64(..))
+    format!("marq-{:016x}", fastrand::u64(..))
 }
 
 /// The name this machine goes by on the server's devices page.
@@ -101,11 +101,11 @@ mod tests {
 
     #[test]
     fn header_names_the_client_and_carries_the_token() {
-        let header = header("desk top", "sonora-1", Some("abc123"));
+        let header = header("desk top", "marq-1", Some("abc123"));
         assert_eq!(
             header,
             format!(
-                "MediaBrowser Client=\"Sonora\", Device=\"desk%20top\", DeviceId=\"sonora-1\", \
+                "MediaBrowser Client=\"MARQ\", Device=\"desk%20top\", DeviceId=\"marq-1\", \
                  Version=\"{}\", Token=\"abc123\"",
                 env!("CARGO_PKG_VERSION")
             )

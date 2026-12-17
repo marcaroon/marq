@@ -20,8 +20,8 @@ use super::{Group, SettingsView, Slot, TYPEFACES};
 use crate::shared::popups::matches_query;
 use crate::shared::row_button::RowButton as _;
 
-/// The website's gallery of themes people made, whose install buttons hand a theme to Sonora.
-const COMMUNITY_THEMES: &str = "https://sonorahq.org/themes";
+/// The website's gallery of themes people made, whose install buttons hand a theme to MARQ.
+const COMMUNITY_THEMES: &str = "https://github.com/marcaroon/marq#themes";
 /// How large a pack's sample glyphs draw on its card.
 const SAMPLE: Pixels = px(14.);
 const TYPEFACE_LIMIT: usize = 200;
@@ -683,7 +683,7 @@ impl SettingsView {
         .into_any_element()
     }
 
-    /// Whether Sonora draws the window's controls itself, which the side only shapes while it
+    /// Whether MARQ draws the window's controls itself, which the side only shapes while it
     /// does. On Linux and FreeBSD it reads the decorations the window got, as the title bar does,
     /// since a compositor may answer a request for server-side ones with the client's own.
     #[cfg(not(target_os = "macos"))]

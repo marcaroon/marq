@@ -384,7 +384,7 @@ impl Draft {
     fn beside(path: &Path) -> Option<Self> {
         let target = std::fs::canonicalize(path).ok()?;
         let name = target.file_name()?.to_string_lossy();
-        let draft = target.with_file_name(format!(".sonora-{name}"));
+        let draft = target.with_file_name(format!(".marq-{name}"));
         let mut copy = File::options()
             .write(true)
             .create_new(true)
@@ -647,7 +647,7 @@ pub(super) mod tests {
         info.extend_from_slice(&packed.to_be_bytes());
         info.extend_from_slice(&[0; 16]);
 
-        let vendor = b"sonora";
+        let vendor = b"marq";
         let mut block = Vec::new();
         block.extend_from_slice(&(vendor.len() as u32).to_le_bytes());
         block.extend_from_slice(vendor);
@@ -759,7 +759,7 @@ pub(super) mod tests {
     fn saving_leaves_a_file_named_like_the_copy_alone() {
         let root = tempfile::tempdir().unwrap();
         let path = root.path().join("song.flac");
-        let other = root.path().join(".sonora-song.flac");
+        let other = root.path().join(".marq-song.flac");
         flac(&path, &["TITLE=Song"]);
         std::fs::write(&other, b"not ours").unwrap();
 

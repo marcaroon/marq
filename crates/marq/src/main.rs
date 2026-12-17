@@ -34,7 +34,7 @@ use gpui::{
 use music::LyricsProvider;
 use music::link::Linked;
 use router::{Destination, Screen};
-use state::{Opened, Outcome, Sonora, Toasts};
+use state::{Marq, Opened, Outcome, Toasts};
 use ui::ActiveTheme as _;
 use ui::ThemeKind;
 use views::Root;
@@ -75,7 +75,7 @@ fn main() -> ExitCode {
         }
         return ExitCode::SUCCESS;
     }
-    // A command for the running Sonora is sent and answered here, without a log file, a
+    // A command for the running MARQ is sent and answered here, without a log file, a
     // runtime or a window. Older macOS adds a `-psn_` argument to a Finder launch.
     let args = std::env::args_os()
         .filter(|arg| !arg.to_string_lossy().starts_with("-psn_"))
@@ -104,7 +104,7 @@ fn main() -> ExitCode {
         single::Instance::Running => return ExitCode::SUCCESS,
         single::Instance::Failed => exit(1),
     };
-    // Only the instance that owns the socket may replace Sonora, never a hand-off to one that runs.
+    // Only the instance that owns the socket may replace MARQ, never a hand-off to one that runs.
     if state::start_staged(!args.is_empty()) {
         return ExitCode::SUCCESS;
     }
@@ -118,7 +118,7 @@ fn main() -> ExitCode {
     let io = match state::Io::new() {
         Ok(io) => io,
         Err(error) => {
-            eprintln!("sonora: cannot start runtime: {error:#}");
+            eprintln!("marq: cannot start runtime: {error:#}");
             return ExitCode::FAILURE;
         }
     };
@@ -136,7 +136,7 @@ fn main() -> ExitCode {
         #[cfg(target_os = "macos")]
         dock::install_icon();
         if let Err(error) = assets::Assets.load_fonts(cx) {
-            log::error!("sonora: cannot load bundled fonts: {error:#}");
+            log::error!("marq: cannot load bundled fonts: {error:#}");
         }
 
         let database = storage::Database::standard();
@@ -158,7 +158,7 @@ fn main() -> ExitCode {
         let local_provider: Arc<dyn music::MusicProvider> = Arc::new(local::LocalProvider::new(
             dirs::cache_dir()
                 .unwrap_or_else(std::env::temp_dir)
-                .join("sonora"),
+                .join("marq"),
             database.clone(),
             storage::Cache::standard(),
         ));
@@ -181,13 +181,13 @@ fn main() -> ExitCode {
         state::install_rounded_window_hook(set_corner_preference, cx);
         #[cfg(target_os = "macos")]
         state::install_rounded_window_hook(set_toolbar_style, cx);
-        let startup = Sonora::global(cx).settings.read(cx).startup().to_owned();
+        let startup = Marq::global(cx).settings.read(cx).startup().to_owned();
         let start = Screen::from_id(&startup)
             .unwrap_or(Screen::Home)
             .destination();
         router::init(start, cx);
         let (look, overrides, language, pack, stillness, pace, remembered) = {
-            let settings = Sonora::global(cx).settings.read(cx);
+            let settings = Marq::global(cx).settings.read(cx);
             (
                 settings.look(),
                 settings.theme_overrides(),
@@ -209,7 +209,7 @@ fn main() -> ExitCode {
         };
         ThemeKind::assume(reported.unwrap_or(remembered));
         if let Some(reported) = reported.filter(|reported| *reported != remembered) {
-            Sonora::global(cx)
+            Marq::global(cx)
                 .settings
                 .clone()
                 .update(cx, |settings, cx| settings.set_system_theme(reported, cx));
@@ -227,26 +227,23 @@ fn main() -> ExitCode {
         memory::watch(cx);
 
         open_window(cx);
-        let session = Sonora::global(cx).session.clone();
+        let session = Marq::global(cx).session.clone();
         session.update(cx, |session, cx| session.restore(cx));
 
         // A cold launch with files or links goes through the same batch a hot hand-off uses, now
         // that state exists to open them into. A link waits there for its provider to sign in.
-        cx.subscribe(
-            &Sonora::global(cx).links.clone(),
-            |_, opened: &Opened, cx| {
-                if let Some(destination) = destination(&opened.0) {
-                    router::navigate(destination, cx);
-                }
-            },
-        )
+        cx.subscribe(&Marq::global(cx).links.clone(), |_, opened: &Opened, cx| {
+            if let Some(destination) = destination(&opened.0) {
+                router::navigate(destination, cx);
+            }
+        })
         .detach();
         if !args.is_empty() {
             sender.send(args.clone()).ok();
         }
 
         // Commands skip the open batching, since nothing arrives in bursts there.
-        let control = Sonora::global(cx).control.clone();
+        let control = Marq::global(cx).control.clone();
         cx.spawn(async move |cx| {
             while let Some(asked) = commands.recv().await {
                 control.update(cx, |control, cx| match asked {
@@ -292,7 +289,7 @@ fn follow(items: &[String], tail: bool, cx: &mut App) {
     if !tail {
         show_window(cx);
     }
-    let links = Sonora::global(cx).links.clone();
+    let links = Marq::global(cx).links.clone();
     let mut paths: Vec<PathBuf> = Vec::new();
     for item in items {
         if links.update(cx, |links, cx| links.open(item, cx)) {
@@ -305,7 +302,7 @@ fn follow(items: &[String], tail: bool, cx: &mut App) {
     }
     if !tail
         && !paths.is_empty()
-        && Sonora::global(cx)
+        && Marq::global(cx)
             .settings
             .read(cx)
             .now_playing_on_file_open()
@@ -313,7 +310,7 @@ fn follow(items: &[String], tail: bool, cx: &mut App) {
         router::navigate(Destination::Fullscreen, cx);
     }
     if !paths.is_empty() {
-        let playback = Sonora::global(cx).playback.clone();
+        let playback = Marq::global(cx).playback.clone();
         playback.update(cx, |playback, cx| playback.open_paths(paths, tail, cx));
     }
 }
@@ -406,13 +403,13 @@ fn window_action(visible: Option<bool>) -> WindowAction {
 }
 
 fn open_window(cx: &mut App) {
-    let Sonora {
+    let Marq {
         session,
         library,
         playback,
         queue,
         ..
-    } = Sonora::global(cx);
+    } = Marq::global(cx);
     let (session, library, playback, queue) = (
         session.clone(),
         library.clone(),
@@ -428,7 +425,7 @@ fn open_window(cx: &mut App) {
             )
         });
 
-    let settings = Sonora::global(cx).settings.read(cx);
+    let settings = Marq::global(cx).settings.read(cx);
     let battery_saver = settings.battery_saver();
     let frame_cap = settings.frame_cap();
     #[cfg(any(target_os = "linux", target_os = "freebsd"))]
@@ -448,7 +445,7 @@ fn open_window(cx: &mut App) {
             display_id,
             window_background: background,
             titlebar: Some(TitlebarOptions {
-                title: Some("Sonora".into()),
+                title: Some("MARQ".into()),
                 appears_transparent: true,
                 traffic_light_position: Some(traffic_lights),
             }),
@@ -470,10 +467,7 @@ fn open_window(cx: &mut App) {
             x11_icon::install(window);
             window.set_rem_size(cx.theme().font_size);
             #[cfg(target_os = "windows")]
-            set_corner_preference(
-                window,
-                Sonora::global(cx).settings.read(cx).window_rounding(),
-            );
+            set_corner_preference(window, Marq::global(cx).settings.read(cx).window_rounding());
             let handle = platform_handle(window);
             state::attach_remote(handle, cx);
             #[cfg(windows)]
@@ -487,7 +481,7 @@ fn open_window(cx: &mut App) {
             cx.new(|cx| Root::new(session, library, playback, queue, window, cx))
         },
     );
-    // gpui opens the window on the app's next turn, and Sonora cannot run without it.
+    // gpui opens the window on the app's next turn, and MARQ cannot run without it.
     cx.spawn(async move |_| opening.await.expect("failed to open window"))
         .detach();
 }
@@ -560,7 +554,7 @@ fn set_toolbar_style(window: &gpui::Window, rounding: ui::Rounding) {
             if native.toolbar().is_none() {
                 let toolbar = NSToolbar::initWithIdentifier(
                     NSToolbar::alloc(mtm),
-                    &NSString::from_str("sonora.corners"),
+                    &NSString::from_str("marq.corners"),
                 );
                 native.setToolbar(Some(&toolbar));
             }
@@ -584,10 +578,10 @@ fn platform_handle(window: &gpui::Window) -> Option<*mut std::ffi::c_void> {
 }
 
 // DWM draws the caption buttons behind the client area, where an opaque window hides them
-// and a transparent or blurred one shows them beside Sonora's own. They come with
+// and a transparent or blurred one shows them beside MARQ's own. They come with
 // `WS_SYSMENU`, so that is the style to drop: `WS_CAPTION` has to stay, because DWM only
 // animates minimize, restore and close on a window that carries it. Alt+F4 and the taskbar
-// still close the window; only the Alt+Space menu goes, and Sonora's title bar has no use
+// still close the window; only the Alt+Space menu goes, and MARQ's title bar has no use
 // for it.
 #[cfg(target_os = "windows")]
 fn hide_system_caption(handle: *mut std::ffi::c_void) {

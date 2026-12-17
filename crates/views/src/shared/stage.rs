@@ -1,7 +1,7 @@
 use gpui::prelude::*;
 use gpui::{AnyElement, App, Div, Entity, Pixels, StyleRefinement, Window, div, point};
 use music::features::BannerShape;
-use state::Sonora;
+use state::Marq;
 use ui::{
     ActiveTheme as _, Glass as _, MiddleScrolling as _, Scrollbar, blurring, smoothstep, snapped,
 };
@@ -109,12 +109,12 @@ impl Stage {
     /// Whether a stage given something to lay behind its hero draws it, which is when the hero
     /// should take `PageHero::shadowed`.
     pub(crate) fn shown(cx: &App) -> bool {
-        Sonora::global(cx).settings.read(cx).backdrops() && ui::effects()
+        Marq::global(cx).settings.read(cx).backdrops() && ui::effects()
     }
 
     fn banner_shown(&self, cx: &App) -> bool {
         match self.behind {
-            Some(Behind::Picture { .. }) => Sonora::global(cx).settings.read(cx).backdrops(),
+            Some(Behind::Picture { .. }) => Marq::global(cx).settings.read(cx).backdrops(),
             Some(_) => Self::shown(cx),
             None => false,
         }

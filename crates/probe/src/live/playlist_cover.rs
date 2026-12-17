@@ -14,7 +14,7 @@ use subsonic::{SubsonicClient, auth};
 use tidal::TidalProvider;
 use youtube::YouTubeProvider;
 
-const NAME: &str = "Sonora live cover test - safe to delete";
+const NAME: &str = "MARQ live cover test - safe to delete";
 const VERIFY_ATTEMPTS: usize = 30;
 
 #[tokio::test]
@@ -41,20 +41,20 @@ async fn tidal_can_change_a_playlist_cover() -> Result<()> {
     exercise_session(connected(&TidalProvider::new()).await?).await
 }
 
-/// Runs against the Navidrome in `SONORA_SUBSONIC_SERVER`, signed in with
-/// `SONORA_SUBSONIC_USERNAME` and `SONORA_SUBSONIC_PASSWORD`.
+/// Runs against the Navidrome in `MARQ_SUBSONIC_SERVER`, signed in with
+/// `MARQ_SUBSONIC_USERNAME` and `MARQ_SUBSONIC_PASSWORD`.
 #[tokio::test]
 #[ignore = "creates, changes, and deletes a playlist on a Navidrome server"]
 async fn navidrome_can_change_a_playlist_cover() -> Result<()> {
     let variable = |name: &str| std::env::var(name).with_context(|| format!("{name} is not set"));
-    let username = variable("SONORA_SUBSONIC_USERNAME")?;
-    let password = variable("SONORA_SUBSONIC_PASSWORD")?;
+    let username = variable("MARQ_SUBSONIC_USERNAME")?;
+    let password = variable("MARQ_SUBSONIC_PASSWORD")?;
     let signature = auth::sign(&username, &password);
     rustls::crypto::ring::default_provider()
         .install_default()
         .ok();
     let client = SubsonicClient::new(
-        variable("SONORA_SUBSONIC_SERVER")?,
+        variable("MARQ_SUBSONIC_SERVER")?,
         username,
         password,
         &signature,
@@ -67,7 +67,7 @@ async fn navidrome_can_change_a_playlist_cover() -> Result<()> {
 }
 
 #[tokio::test]
-#[ignore = "writes a cover into Sonora's data folder"]
+#[ignore = "writes a cover into MARQ's data folder"]
 async fn local_can_change_a_playlist_cover() -> Result<()> {
     let folder = tempfile::tempdir()?;
     let provider = LocalProvider::new(
@@ -89,7 +89,7 @@ async fn connected(provider: &dyn MusicProvider) -> Result<ProviderSession> {
     let session = provider
         .restore()
         .await?
-        .with_context(|| format!("{} has no stored Sonora session", provider.name()))?;
+        .with_context(|| format!("{} has no stored MARQ session", provider.name()))?;
     if !session.authenticated {
         bail!(
             "{} restored a guest session, not an account",

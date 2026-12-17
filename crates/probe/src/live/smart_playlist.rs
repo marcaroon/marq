@@ -4,21 +4,21 @@ use music::features::SmartPlaylists;
 use music::smart::{RuleGroup, SmartPlaylistUpdate, SmartRules};
 use subsonic::{SubsonicClient, auth};
 
-const NAME: &str = "Sonora live smart playlist test - safe to delete";
+const NAME: &str = "MARQ live smart playlist test - safe to delete";
 
-/// Runs against the Navidrome in `SONORA_SUBSONIC_SERVER`, signed in with
-/// `SONORA_SUBSONIC_USERNAME` and `SONORA_SUBSONIC_PASSWORD`. When
-/// `SONORA_SUBSONIC_OTHER_USERNAME` and `SONORA_SUBSONIC_OTHER_PASSWORD` name a second
+/// Runs against the Navidrome in `MARQ_SUBSONIC_SERVER`, signed in with
+/// `MARQ_SUBSONIC_USERNAME` and `MARQ_SUBSONIC_PASSWORD`. When
+/// `MARQ_SUBSONIC_OTHER_USERNAME` and `MARQ_SUBSONIC_OTHER_PASSWORD` name a second
 /// account on the same server, the forbidden-edit check runs too.
 #[tokio::test]
 #[ignore = "creates, changes, and deletes a smart playlist on a Navidrome server"]
 async fn navidrome_can_create_and_edit_a_smart_playlist() -> Result<()> {
     let variable = |name: &str| std::env::var(name).with_context(|| format!("{name} is not set"));
-    let server = variable("SONORA_SUBSONIC_SERVER")?;
+    let server = variable("MARQ_SUBSONIC_SERVER")?;
     let client = connect(
         &server,
-        &variable("SONORA_SUBSONIC_USERNAME")?,
-        &variable("SONORA_SUBSONIC_PASSWORD")?,
+        &variable("MARQ_SUBSONIC_USERNAME")?,
+        &variable("MARQ_SUBSONIC_PASSWORD")?,
     )?;
     if !client.takes_smart_playlists().await {
         bail!("the server is not a Navidrome whose own API edits smart playlists");
@@ -142,10 +142,10 @@ async fn exercise(client: &SubsonicClient) -> Result<()> {
     // must be a regular user. The playlist is created by the primary account
     // and the edit is attempted by the second.
     if let (Ok(username), Ok(password)) = (
-        std::env::var("SONORA_SUBSONIC_OTHER_USERNAME"),
-        std::env::var("SONORA_SUBSONIC_OTHER_PASSWORD"),
+        std::env::var("MARQ_SUBSONIC_OTHER_USERNAME"),
+        std::env::var("MARQ_SUBSONIC_OTHER_PASSWORD"),
     ) {
-        let server = std::env::var("SONORA_SUBSONIC_SERVER")?;
+        let server = std::env::var("MARQ_SUBSONIC_SERVER")?;
         let other = connect(&server, &username, &password)?;
         let foreign = client.create_smart_playlist(NAME, &rules).await?;
         let refused = other

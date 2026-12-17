@@ -10,7 +10,7 @@ use tray_icon::{MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIc
 
 use super::{Art, Event, Shown};
 
-const TOOLTIP: &str = "Sonora";
+const TOOLTIP: &str = "MARQ";
 #[cfg(target_os = "macos")]
 const TEMPLATES: [&[u8]; 2] = [
     artwork!("tray/template-18.png"),
@@ -21,9 +21,9 @@ const MENU_ON_CLICK: bool = cfg!(target_os = "macos");
 const TEMPLATE_POINTS: f64 = 18.;
 
 /// The tray icon and its menu. The status item is built the first time it goes into the tray, so
-/// a Sonora started with the icon off never shows it, not even for a frame.
+/// a MARQ started with the icon off never shows it, not even for a frame.
 pub struct Icon {
-    /// The Sonora logo the status item is built with.
+    /// The MARQ logo the status item is built with.
     logo: tray_icon::Icon,
     menu: Menu,
     icon: Option<TrayIcon>,
@@ -111,7 +111,7 @@ impl Icon {
         })
     }
 
-    /// Whether there is a tray to bring Sonora back from, which Windows and macOS always have.
+    /// Whether there is a tray to bring MARQ back from, which Windows and macOS always have.
     pub fn hosted() -> bool {
         true
     }
@@ -152,7 +152,7 @@ impl Icon {
 
     pub fn show(&mut self, shown: &Shown) {
         // the status notifier hosts read the caption off the tooltip themselves; here it has to
-        // be pushed, or hovering the icon only ever says Sonora
+        // be pushed, or hovering the icon only ever says MARQ
         self.tooltip.clone_from(&shown.caption);
         if let Some(icon) = &self.icon
             && let Err(error) = icon.set_tooltip(Some(&shown.caption))

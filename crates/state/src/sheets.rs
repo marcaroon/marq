@@ -117,7 +117,7 @@ impl Sheets {
         }
     }
 
-    /// Deletes the token file of a lyrics source Sonora no longer asks, in every build. Release
+    /// Deletes the token file of a lyrics source MARQ no longer asks, in every build. Release
     /// builds also delete the old `lyrics.json` and every sheet stored by an older format, since
     /// sheets from before version 6 can hold lyrics from that source.
     pub(crate) fn migrate(&self) {
@@ -178,7 +178,7 @@ impl Held {
 fn legacy_path() -> PathBuf {
     dirs::cache_dir()
         .unwrap_or_else(|| PathBuf::from("."))
-        .join("sonora")
+        .join("marq")
         .join("lyrics.json")
 }
 
@@ -186,7 +186,7 @@ fn legacy_path() -> PathBuf {
 fn dropped_token_path() -> PathBuf {
     dirs::cache_dir()
         .unwrap_or_else(std::env::temp_dir)
-        .join("sonora")
+        .join("marq")
         .join("musixmatch.json")
 }
 

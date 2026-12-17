@@ -179,7 +179,7 @@ impl Window {
     }
 
     /// Closes the view now and leaves destroying the host to the message loop. Destroying a
-    /// window in front activates Sonora's window at once, and GPUI cannot take that while the
+    /// window in front activates MARQ's window at once, and GPUI cannot take that while the
     /// caller is inside an update.
     pub(crate) fn close(&self) {
         if let Some(browser) = self.browser.borrow_mut().take() {
@@ -233,12 +233,12 @@ fn begin_environment(
     .context("cannot start the WebView2 environment")
 }
 
-/// Sonora's own cache folder for WebView2's browser state, as a wide string. WebView2 otherwise
+/// MARQ's own cache folder for WebView2's browser state, as a wide string. WebView2 otherwise
 /// writes beside the executable, which an installed copy under Program Files cannot do.
 fn user_data_folder() -> Result<Vec<u16>> {
     let folder = dirs::cache_dir()
         .unwrap_or_else(std::env::temp_dir)
-        .join("sonora")
+        .join("marq")
         .join("webview2");
     std::fs::create_dir_all(&folder)
         .with_context(|| format!("cannot create {}", folder.display()))?;
@@ -262,7 +262,7 @@ fn begin_controller(
     let options = unsafe { environment.CreateCoreWebView2ControllerOptions() }
         .context("cannot configure the private sign-in profile")?;
     let profile = GUID::new().context("cannot identify the private sign-in profile")?;
-    let profile = wide(&format!("Sonora-{profile:?}"));
+    let profile = wide(&format!("MARQ-{profile:?}"));
     unsafe { options.SetProfileName(PCWSTR(profile.as_ptr())) }
         .context("cannot name the sign-in profile")?;
     unsafe { options.SetIsInPrivateModeEnabled(true) }
@@ -382,7 +382,7 @@ fn create_window(title: &str) -> Result<HWND> {
     let class = WNDCLASSW {
         lpfnWndProc: Some(window_proc),
         hInstance: HINSTANCE(instance.0),
-        lpszClassName: w!("SonoraSignInWebView"),
+        lpszClassName: w!("MarqSignInWebView"),
         ..Default::default()
     };
     unsafe { RegisterClassW(&class) };
@@ -403,7 +403,7 @@ fn create_window(title: &str) -> Result<HWND> {
     let hwnd = unsafe {
         CreateWindowExW(
             WINDOW_EX_STYLE(0),
-            w!("SonoraSignInWebView"),
+            w!("MarqSignInWebView"),
             PCWSTR(title.as_ptr()),
             WS_OVERLAPPEDWINDOW,
             x,

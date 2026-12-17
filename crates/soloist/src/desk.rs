@@ -1,5 +1,5 @@
-//! Synchronizes Sonora's queue with Soloist. Playback starts and reorders use Spotify Connect.
-//! State reports, pause, seek and volume use the local WebSocket. Sonora owns shuffle and follows
+//! Synchronizes MARQ's queue with Soloist. Playback starts and reorders use Spotify Connect.
+//! State reports, pause, seek and volume use the local WebSocket. MARQ owns shuffle and follows
 //! Soloist when it segues into the expected track or another app takes control.
 
 use std::collections::{HashMap, VecDeque};
@@ -26,11 +26,11 @@ const CLOCK_TRUST: Duration = Duration::from_secs(60);
 const VOLUME_RESET: Duration = Duration::from_secs(5);
 /// The shortest start offset worth a seek once a track starts.
 const START_SEEK: Duration = Duration::from_millis(500);
-/// How long the song Soloist moved on to plays while Sonora's queue decides on the next one.
+/// How long the song Soloist moved on to plays while MARQ's queue decides on the next one.
 const SEGUE_GRACE: Duration = Duration::from_secs(2);
-/// How long the song another app picked plays while Sonora reads its album or playlist.
+/// How long the song another app picked plays while MARQ reads its album or playlist.
 const HANDOVER_GRACE: Duration = Duration::from_secs(15);
-/// How far a song Sonora takes over may be from where Sonora asks for it before a seek moves it.
+/// How far a song MARQ takes over may be from where MARQ asks for it before a seek moves it.
 const KEPT_SEEK: Duration = Duration::from_secs(2);
 /// How close to its end a song is left to segue on its own rather than have its next songs
 /// reordered, since the reorder could land after Soloist moved on.
@@ -50,7 +50,7 @@ pub trait Bridge: Send + Sync {
     /// Sends a playback or queue command to the paired device.
     fn write(&self, device: String, write: Write) -> BoxFuture<'static, anyhow::Result<()>>;
 
-    /// The album or playlist a Spotify context uri names, when Sonora can play it as one.
+    /// The album or playlist a Spotify context uri names, when MARQ can play it as one.
     fn collection(&self, uri: &str) -> Option<Collection>;
 }
 
@@ -155,11 +155,11 @@ pub(crate) struct Desk {
     active: bool,
     /// Whether an inactive Soloist reported moving to a song, as a transfer to it does.
     overheard: bool,
-    /// How Sonora's queue repeats, which Soloist shows to the other apps.
+    /// How MARQ's queue repeats, which Soloist shows to the other apps.
     repeat: Repeat,
     /// How Soloist last said it shuffles and repeats.
     options: Option<Options>,
-    /// A song Soloist plays that Sonora did not ask for, kept until Sonora's queue loads it or
+    /// A song Soloist plays that MARQ did not ask for, kept until MARQ's queue loads it or
     /// the time runs out.
     drift: Option<Drift>,
     /// Everything Soloist plays next as it last reported it in full or was told, unknown until
@@ -200,7 +200,7 @@ enum Sent {
     Other,
 }
 
-/// The track Sonora wants played and how far Soloist has got with it.
+/// The track MARQ wants played and how far Soloist has got with it.
 struct Want {
     id: TrackId,
     uri: String,
@@ -212,7 +212,7 @@ struct Want {
     within: Option<Collection>,
     lineup: QueueWindow,
     stage: Stage,
-    /// Whether Soloist's queue has shown Sonora's order since the song started. Any song Sonora
+    /// Whether Soloist's queue has shown MARQ's order since the song started. Any song MARQ
     /// starts finds what the account kept queued by hand from before, even across restarts, and
     /// that is no other app's edit.
     settled: bool,
@@ -574,8 +574,8 @@ impl Desk {
     }
 
     /// Reports where the playing track is between Soloist's own reports, stops a song Soloist
-    /// moved to once Sonora's queue has not taken it in time, and puts Soloist's next songs in
-    /// Sonora's order when a report came while they could not be compared yet.
+    /// moved to once MARQ's queue has not taken it in time, and puts Soloist's next songs in
+    /// MARQ's order when a report came while they could not be compared yet.
     pub(crate) fn tick(&mut self) {
         let waited = self
             .asked_at
@@ -714,7 +714,7 @@ impl Desk {
         self.emit(PlaybackEvent::Paused { id, at });
     }
 
-    /// Finds Spotify's UID for the Sonora occurrence selected from the sounding queue.
+    /// Finds Spotify's UID for the MARQ occurrence selected from the sounding queue.
     fn jump_target(&self, next: &Want) -> Option<(Route, Write)> {
         let heard = self.heard.as_ref()?;
         let want = self.want.as_ref().filter(|want| want.started())?;
@@ -770,7 +770,7 @@ impl Desk {
         let (id, playing) = (Some(want.id.clone()), want.playing);
         let kept = want.uri.clone();
         self.want = Some(want);
-        // Soloist can move on again before Sonora's queue loads the song it moved to
+        // Soloist can move on again before MARQ's queue loads the song it moved to
         if let Some(heard) = self.heard.clone().filter(|heard| heard.uri != kept) {
             return self.moved_on(heard, None, false);
         }
@@ -990,7 +990,7 @@ impl Desk {
     }
 
     /// Asks Soloist for the wanted track by its uri, in place of a Connect start that Spotify
-    /// turned down or that played nothing. Soloist's next songs are put in Sonora's order once it
+    /// turned down or that played nothing. Soloist's next songs are put in MARQ's order once it
     /// plays.
     fn by_uri(&mut self) {
         let Some(want) = self
@@ -1131,7 +1131,7 @@ impl Desk {
         self.heard = Some(heard.clone());
         self.fresh |= changed;
         let Some(want) = &self.want else {
-            // Sonora plays nothing of its own, so a song another app starts is taken over
+            // MARQ plays nothing of its own, so a song another app starts is taken over
             if changed && self.active && self.drift.is_none() && self.status != Status::Paused {
                 self.hand(heard);
             }
@@ -1213,7 +1213,7 @@ impl Desk {
         }
     }
 
-    /// Maps a same-context Spotify jump to the existing Sonora occurrence.
+    /// Maps a same-context Spotify jump to the existing MARQ occurrence.
     fn selected_occurrence(&self, want: &Want, heard: &Heard) -> Option<String> {
         let id = heard.uri.strip_prefix(TRACK_PREFIX)?;
         if let Some(uid) = &heard.uid
@@ -1287,12 +1287,12 @@ impl Desk {
         }
     }
 
-    /// Hands Sonora the song another app started on Soloist, with the album or playlist it plays
-    /// from, so Sonora's queue takes it over. It plays on meanwhile and is kept once the queue
+    /// Hands MARQ the song another app started on Soloist, with the album or playlist it plays
+    /// from, so MARQ's queue takes it over. It plays on meanwhile and is kept once the queue
     /// loads it.
     fn hand(&mut self, heard: Heard) {
         let Some(track) = heard.uri.strip_prefix(TRACK_PREFIX) else {
-            // an episode or an ad has no place in Sonora's queue
+            // an episode or an ad has no place in MARQ's queue
             return self.ended();
         };
         log::debug!("soloist: another app started {}", heard.uri);
@@ -1334,7 +1334,7 @@ impl Desk {
         if status == Status::Idle {
             self.stopped();
         }
-        // another app started or resumed a song on Soloist while Sonora plays nothing of its own
+        // another app started or resumed a song on Soloist while MARQ plays nothing of its own
         if self.want.is_none()
             && status == Status::Playing
             && self.active
@@ -1374,7 +1374,7 @@ impl Desk {
             return;
         };
         // a repeating Soloist starts the song or its single-song context over by itself, which
-        // ends it for Sonora's queue, and it plays on if the queue picks the same song again
+        // ends it for MARQ's queue, and it plays on if the queue picks the same song again
         let wrapped = !seeking
             && want.playing
             && self.repeat != Repeat::Off
@@ -1421,9 +1421,9 @@ impl Desk {
         Some(at)
     }
 
-    /// Reads how Soloist shuffles and repeats. A change Sonora did not ask for came from another
-    /// app, and Sonora's queue takes it over. Soloist never shuffles itself, since Sonora hands it
-    /// the queue in Sonora's own order, so shuffle switched on there switches Sonora's on and goes
+    /// Reads how Soloist shuffles and repeats. A change MARQ did not ask for came from another
+    /// app, and MARQ's queue takes it over. Soloist never shuffles itself, since MARQ hands it
+    /// the queue in MARQ's own order, so shuffle switched on there switches MARQ's on and goes
     /// back off on Soloist.
     fn options(&mut self, options: &Value) {
         let repeat = match options["repeat"].as_str() {
@@ -1452,7 +1452,7 @@ impl Desk {
         self.show_options();
     }
 
-    /// Has Soloist repeat as Sonora's queue does, so the other apps show it, and keeps its own
+    /// Has Soloist repeat as MARQ's queue does, so the other apps show it, and keeps its own
     /// shuffle off. Repeat takes two commands, sent in the order Spotify documents.
     fn show_options(&mut self) {
         let shown = Options {
@@ -1598,8 +1598,8 @@ impl Desk {
         !(same && next.len() == before.len() || repeated || ours || late)
     }
 
-    /// Hands Sonora's queue the order another app gave Soloist's, each song as the entry Sonora's
-    /// queue already has for it, and stops pushing Sonora's order back until the queue took it.
+    /// Hands MARQ's queue the order another app gave Soloist's, each song as the entry MARQ's
+    /// queue already has for it, and stops pushing MARQ's order back until the queue took it.
     fn adopt(&mut self) {
         let (Some(want), Some(next)) = (&self.want, &self.queue) else {
             return;
@@ -1657,7 +1657,7 @@ impl Desk {
     }
 
     /// Asks Soloist for its whole queue, unless a read is under way or Soloist plays nothing of
-    /// Sonora's. A query answers with its report alone, without a command result.
+    /// MARQ's. A query answers with its report alone, without a command result.
     fn read(&mut self) {
         if self.reading || !self.ready || !self.active || self.want.is_none() {
             return;
@@ -1667,7 +1667,7 @@ impl Desk {
             .push(json!({"type": "command", "command": "get_queue", "limit": 0}));
     }
 
-    /// Puts Soloist's next songs in Sonora's order when they differ, keeping the entries
+    /// Puts Soloist's next songs in MARQ's order when they differ, keeping the entries
     /// Soloist has for them.
     fn requeue(&mut self) {
         let Some(queue) = &self.queue else {
@@ -1763,8 +1763,8 @@ impl Desk {
         }
     }
 
-    /// Whether Sonora's queue plays `uri` after `want`. Only the first song lined up counts, since
-    /// a queue that starts over or repeats the song picks it in Sonora alone.
+    /// Whether MARQ's queue plays `uri` after `want`. Only the first song lined up counts, since
+    /// a queue that starts over or repeats the song picks it in MARQ alone.
     fn follows(&self, want: &Want, uri: &str) -> bool {
         self.repeat != Repeat::One
             && want
@@ -1774,7 +1774,7 @@ impl Desk {
                 .is_some_and(|next| uri.strip_prefix(TRACK_PREFIX) == Some(next.id.as_str()))
     }
 
-    /// Hands the wanted track back as played out, so Sonora's queue picks the next one.
+    /// Hands the wanted track back as played out, so MARQ's queue picks the next one.
     fn ended(&mut self) {
         self.seeking = false;
         if let Some(want) = self.want.take() {
@@ -1884,7 +1884,7 @@ fn lined_up(
 }
 
 /// Remembers the first pairing of each occurrence until the sounding track changes. Unless
-/// `loose`, a song Sonora plays from its collection is never bound to a copy queued by hand.
+/// `loose`, a song MARQ plays from its collection is never bound to a copy queued by hand.
 fn bind<'a>(
     bindings: &mut HashMap<String, String>,
     loose: bool,
@@ -1902,7 +1902,7 @@ fn bind<'a>(
     }
 }
 
-/// Binds Sonora and Spotify entries up to the first difference in order.
+/// Binds MARQ and Spotify entries up to the first difference in order.
 fn matched<'a>(
     local: impl Iterator<Item = &'a QueuedTrack>,
     remote: impl Iterator<Item = &'a Queued>,
@@ -2015,7 +2015,7 @@ mod tests {
         }
     }
 
-    /// What a replayed report made Soloist's desk tell Sonora's queue.
+    /// What a replayed report made Soloist's desk tell MARQ's queue.
     #[derive(Debug, PartialEq, Eq)]
     enum Outcome {
         Ended,
@@ -2093,7 +2093,7 @@ mod tests {
         );
     }
 
-    /// The last event that tells Sonora's queue to move, skipping reports of where a song is.
+    /// The last event that tells MARQ's queue to move, skipping reports of where a song is.
     fn outcome(received: &mut tokio::sync::mpsc::UnboundedReceiver<PlaybackEvent>) -> Outcome {
         std::iter::from_fn(|| received.try_recv().ok())
             .filter(|event| {
@@ -2107,7 +2107,7 @@ mod tests {
             .expect("no event moved the queue")
     }
 
-    /// Replays an early segue and checks that only the expected next song advances Sonora's
+    /// Replays an early segue and checks that only the expected next song advances MARQ's
     /// queue, and that a skip to it mid-song skips the queue rather than replacing it.
     #[test]
     fn early_segue_keeps_the_queue() {
@@ -2124,7 +2124,7 @@ mod tests {
     }
 
     /// Replays #2213, where a seek to the very end made Soloist run through the song after it
-    /// within milliseconds, and checks that Sonora's queue skips along instead of emptying.
+    /// within milliseconds, and checks that MARQ's queue skips along instead of emptying.
     #[test]
     fn running_past_the_next_song_keeps_the_queue() {
         for reported_before_load in [false, true] {
@@ -2172,7 +2172,7 @@ mod tests {
     }
 
     #[test]
-    fn queue_jumps_keep_the_context_from_sonora_and_remote_apps() {
+    fn queue_jumps_keep_the_context_from_marq_and_remote_apps() {
         for (remote, forward) in [(true, true), (false, true), (true, false), (false, false)] {
             let (mut desk, mut received) = playing("current", &["next", "later", "tail"], 3_000);
             let mut lineup = desk.lineup.clone();
@@ -2343,7 +2343,7 @@ mod tests {
     }
 
     /// Replays the reports of a lab run on 2026-12-09, where songs the account kept queued by hand
-    /// from an earlier session came ahead of the playlist Sonora started, and checks that Sonora's
+    /// from an earlier session came ahead of the playlist MARQ started, and checks that MARQ's
     /// queue keeps its own songs and Soloist is told to drop the leftovers.
     #[test]
     fn leftover_account_queue_is_no_edit() {
@@ -2450,7 +2450,7 @@ mod tests {
         }
     }
 
-    /// A jump to an occurrence other than the one bound to Sonora's only copy of the song is no
+    /// A jump to an occurrence other than the one bound to MARQ's only copy of the song is no
     /// selection of that copy.
     #[test]
     fn conflicting_occurrence_is_no_selection() {
@@ -2466,7 +2466,7 @@ mod tests {
     }
 
     /// A copy the account queued by hand ahead of the playlist does not stand in for the
-    /// playlist's own copy of the song when Soloist's queue is put in Sonora's order.
+    /// playlist's own copy of the song when Soloist's queue is put in MARQ's order.
     #[test]
     fn context_song_skips_a_manual_copy() {
         let (mut desk, _) = playing("current", &["same", "after"], 3_000);
@@ -2484,7 +2484,7 @@ mod tests {
         assert_eq!(uids, [Some("context1"), Some("context2")]);
     }
 
-    /// Another app swapping two copies of a song is an edit Sonora's queue takes over, rather
+    /// Another app swapping two copies of a song is an edit MARQ's queue takes over, rather
     /// than an order to push back.
     #[test]
     fn remote_swap_of_duplicates_is_an_edit() {

@@ -8,7 +8,7 @@ use input::{
     ToggleQueue,
 };
 use router::{Destination, LibraryTab, NavEntry, SettingsPage, navigate, open_settings};
-use state::{Item, SideTab, Slot, Sonora};
+use state::{Item, Marq, SideTab, Slot};
 
 use crate::chrome::SidebarRight;
 use crate::shared::nav::{any_stations, entry_offered};
@@ -397,17 +397,17 @@ impl Tool for Side {
     /// Lyrics show while they are turned on, and comments only while the song playing can have
     /// any.
     fn present(&self, window: &Window, cx: &App) -> bool {
-        let sonora = Sonora::global(cx);
+        let marq = Marq::global(cx);
         SidebarRight::available(window)
             && match self.0 {
-                SideTab::Lyrics => sonora.settings.read(cx).lyrics_enabled(),
-                SideTab::Comments => sonora.comments.read(cx).available(cx),
+                SideTab::Lyrics => marq.settings.read(cx).lyrics_enabled(),
+                SideTab::Comments => marq.comments.read(cx).available(cx),
                 SideTab::Queue | SideTab::Members => true,
             }
     }
 
     fn on(&self, cx: &App) -> Option<bool> {
-        let settings = Sonora::global(cx).settings.read(cx);
+        let settings = Marq::global(cx).settings.read(cx);
         Some(settings.sidebar_right_open() && settings.sidebar_right_tab() == self.0)
     }
 
@@ -435,16 +435,16 @@ impl Tool for Sessions {
     }
 
     fn present(&self, _window: &Window, cx: &App) -> bool {
-        let sonora = Sonora::global(cx);
-        sonora.devices.read(cx).available() || sonora.listening.read(cx).available(cx)
+        let marq = Marq::global(cx);
+        marq.devices.read(cx).available() || marq.listening.read(cx).available(cx)
     }
 
     fn on(&self, cx: &App) -> Option<bool> {
-        let sonora = Sonora::global(cx);
-        let devices = sonora.devices.read(cx);
+        let marq = Marq::global(cx);
+        let devices = marq.devices.read(cx);
         let connect = devices.available();
         Some(
-            sonora.listening.read(cx).room().is_some()
+            marq.listening.read(cx).room().is_some()
                 || (connect && (devices.jam().is_some() || devices.elsewhere().is_some())),
         )
     }

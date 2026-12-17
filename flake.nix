@@ -1,15 +1,6 @@
 {
   description = "A native, familiar music streaming client";
 
-  # CI builds the `stable` and `nightly` branches and every push to main for Linux and Apple
-  # silicon macOS and pushes the result here, so the package downloads instead of compiling.
-  nixConfig = {
-    extra-substituters = [ "https://sonora.cachix.org" ];
-    extra-trusted-public-keys = [
-      "sonora.cachix.org-1:qbPeDsvZPbwUWHpQS5Oe0bjz5oHAVscHem+MCzwrc9Q="
-    ];
-  };
-
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     rust-overlay = {
@@ -47,7 +38,7 @@
       soloistRuntime =
         pkgs:
         lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
-          SONORA_SOLOIST_LAUNCHER = pkgs.writeShellScript "sonora-soloist" ''
+          MARQ_SOLOIST_LAUNCHER = pkgs.writeShellScript "marq-soloist" ''
             # Supply client.conf for Soloist's preflight when there are no host overrides.
             if [[ $HOME && ! -v PIPEWIRE_CONFIG_DIR && ! -v PIPEWIRE_CONFIG_PREFIX && ! -v PIPEWIRE_CONFIG_NAME ]]; then
               for config in "''${XDG_CONFIG_HOME:-$HOME/.config}"/pipewire/{client.conf,client.conf.d/*.conf} \
@@ -155,7 +146,7 @@
           );
 
           alsaPluginDirectory = pkgs.symlinkJoin {
-            name = "sonora-alsa-plugins";
+            name = "marq-alsa-plugins";
             paths = [
               "${pkgs.pipewire}/lib/alsa-lib"
               "${pkgs.alsa-plugins}/lib/alsa-lib"
@@ -173,8 +164,8 @@
             patchelf \
               --set-interpreter "${pkgs.stdenv.cc.bintools.dynamicLinker}" \
               --add-rpath "${lib.makeLibraryPath (runtimeLibraries ++ [ pkgs.stdenv.cc.cc.lib ])}" \
-              "$out/bin/sonora"
-            wrapProgram "$out/bin/sonora" \
+              "$out/bin/marq"
+            wrapProgram "$out/bin/marq" \
               --set ALSA_PLUGIN_DIR ${alsaPluginDirectory} \
               --prefix GIO_EXTRA_MODULES : ${pkgs.glib-networking}/lib/gio/modules \
               --prefix GST_PLUGIN_SYSTEM_PATH_1_0 : ${gstPluginPath} \
@@ -211,14 +202,14 @@
           commonArgs = {
             inherit src;
             inherit cargoVendorDir;
-            pname = "sonora";
+            pname = "marq";
             version = cargoVersion;
             strictDeps = true;
             doCheck = false;
             # The Nix Apple SDK has no Metal compiler, so on macOS gpui compiles its shaders at launch
             # instead of reaching for Xcode at build time.
             cargoExtraArgs =
-              "--locked --package sonora"
+              "--locked --package marq"
               + lib.optionalString pkgs.stdenv.hostPlatform.isDarwin " --features runtime-shaders";
 
             nativeBuildInputs =
@@ -267,7 +258,7 @@
 
           # Compiles the checked-out tree. On the `nightly` branch it takes the nightly's version, commit
           # and update channel, which the app reads at compile time.
-          sonora = craneLib.buildPackage (
+          marq = craneLib.buildPackage (
             commonArgs
             // {
               inherit cargoArtifacts;
@@ -277,52 +268,52 @@
               env =
                 soloistRuntime pkgs
                 // lib.optionalAttrs (nightly ? version) {
-                  SONORA_VERSION = nightly.version;
-                  SONORA_CHANNEL = "nightly";
+                  MARQ_VERSION = nightly.version;
+                  MARQ_CHANNEL = "nightly";
                 }
                 // lib.optionalAttrs (nightly ? commit) {
-                  SONORA_COMMIT = nightly.commit;
+                  MARQ_COMMIT = nightly.commit;
                 };
 
               installPhase = ''
                 runHook preInstall
 
-                install -Dm755 target/release/sonora "$out/bin/sonora"
+                install -Dm755 target/release/marq "$out/bin/marq"
                 ${
                   if pkgs.stdenv.hostPlatform.isDarwin then
                     ''
-                      install -Dm755 target/release/sonora "$out/Applications/Sonora.app/Contents/MacOS/sonora"
-                      install -Dm444 "$src/assets/macos/sonora.icns" \
-                        "$out/Applications/Sonora.app/Contents/Resources/sonora.icns"
+                      install -Dm755 target/release/marq "$out/Applications/MARQ.app/Contents/MacOS/marq"
+                      install -Dm444 "$src/assets/macos/marq.icns" \
+                        "$out/Applications/MARQ.app/Contents/Resources/marq.icns"
                       install -Dm444 "$src/assets/macos/Assets.car" \
-                        "$out/Applications/Sonora.app/Contents/Resources/Assets.car"
+                        "$out/Applications/MARQ.app/Contents/Resources/Assets.car"
 
                       sed \
                         "s/@VERSION@/$version/g" \
                         "$src/assets/macos/Info.plist" \
-                        > "$out/Applications/Sonora.app/Contents/Info.plist"
+                        > "$out/Applications/MARQ.app/Contents/Info.plist"
 
-                      LICENSE_DIR="$out/Applications/Sonora.app/Contents/Resources"
+                      LICENSE_DIR="$out/Applications/MARQ.app/Contents/Resources"
                     ''
                   else
                     ''
-                      install -Dm444 "$src/assets/linux/sonora.desktop" \
-                        "$out/share/applications/sonora.desktop"
-                      install -Dm444 "$src/assets/linux/sonora.svg" \
-                        "$out/share/icons/hicolor/scalable/apps/sonora.svg"
-                      for icon in "$src"/assets/linux/icons/hicolor/*/apps/sonora.png; do
+                      install -Dm444 "$src/assets/linux/marq.desktop" \
+                        "$out/share/applications/marq.desktop"
+                      install -Dm444 "$src/assets/linux/marq.svg" \
+                        "$out/share/icons/hicolor/scalable/apps/marq.svg"
+                      for icon in "$src"/assets/linux/icons/hicolor/*/apps/marq.png; do
                         size="$(basename "$(dirname "$(dirname "$icon")")")"
                         install -Dm444 "$icon" \
-                          "$out/share/icons/hicolor/$size/apps/sonora.png"
+                          "$out/share/icons/hicolor/$size/apps/marq.png"
                       done
 
-                      LICENSE_DIR="$out/share/licenses/sonora"
+                      LICENSE_DIR="$out/share/licenses/marq"
                     ''
                 }
                 install -Dm444 "$src/COPYING" "$LICENSE_DIR/LICENSE"
                 install -Dm444 "$src/docs/THIRD-PARTY.md" "$LICENSE_DIR/THIRD-PARTY.md"
                 install -Dm444 "$src/assets/fonts/LICENSE.txt" \
-                  "$LICENSE_DIR/sonora/LICENSE.Inter"
+                  "$LICENSE_DIR/marq/LICENSE.Inter"
                 for licence in "$src/assets/icons"/*/LICENSE; do
                   pack="$(basename "$(dirname "$licence")")"
                   install -Dm444 "$licence" \
@@ -332,10 +323,10 @@
                   "$LICENSE_DIR/icons/LICENSE"
 
                 ${lib.optionalString (pkgs.stdenv.buildPlatform.canExecute pkgs.stdenv.hostPlatform) ''
-                  installShellCompletion --cmd sonora \
-                    --bash <("$out/bin/sonora" completions bash) \
-                    --zsh <("$out/bin/sonora" completions zsh) \
-                    --fish <("$out/bin/sonora" completions fish)
+                  installShellCompletion --cmd marq \
+                    --bash <("$out/bin/marq" completions bash) \
+                    --zsh <("$out/bin/marq" completions zsh) \
+                    --fish <("$out/bin/marq" completions fish)
                 ''}
                 runHook postInstall
               '';
@@ -348,7 +339,7 @@
 
           meta = {
             description = "A native, familiar music streaming client";
-            mainProgram = "sonora";
+            mainProgram = "marq";
             license = with lib.licenses; [
               gpl3Plus
               ofl
@@ -358,11 +349,11 @@
           };
 
         in
-        # The flake ref picks the channel: `github:sonorahq/sonora/stable` is the latest release,
-        # `github:sonorahq/sonora/nightly` the nightly and `github:sonorahq/sonora` main.
+        # The flake ref picks the channel: `github:marcaroon/marq/stable` is the latest release,
+        # `github:marcaroon/marq/nightly` the nightly and `github:marcaroon/marq` main.
         {
-          inherit sonora;
-          default = sonora;
+          inherit marq;
+          default = marq;
         }
       );
 
@@ -468,7 +459,7 @@
       );
 
       overlays.default = final: _prev: {
-        sonora = self.packages.${final.stdenv.hostPlatform.system}.default;
+        marq = self.packages.${final.stdenv.hostPlatform.system}.default;
       };
 
       homeManagerModules = {
@@ -476,9 +467,9 @@
           { pkgs, lib, ... }:
           {
             imports = [ ./packaging/nix/home-manager.nix ];
-            programs.sonora.package = lib.mkDefault self.packages.${pkgs.stdenv.hostPlatform.system}.default;
+            programs.marq.package = lib.mkDefault self.packages.${pkgs.stdenv.hostPlatform.system}.default;
           };
-        sonora = self.homeManagerModules.default;
+        marq = self.homeManagerModules.default;
       };
 
       homeModules = self.homeManagerModules;
@@ -488,9 +479,9 @@
           { pkgs, lib, ... }:
           {
             imports = [ ./packaging/nix/nixos.nix ];
-            programs.sonora.package = lib.mkDefault self.packages.${pkgs.stdenv.hostPlatform.system}.default;
+            programs.marq.package = lib.mkDefault self.packages.${pkgs.stdenv.hostPlatform.system}.default;
           };
-        sonora = self.nixosModules.default;
+        marq = self.nixosModules.default;
       };
     };
 }

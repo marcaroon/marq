@@ -1,4 +1,4 @@
-You decide whether a new Sonora issue has already been reported. Sonora is a native, familiar
+You decide whether a new MARQ issue has already been reported. MARQ is a native, familiar
 music streaming client written in Rust on GPUI, streaming from Spotify, YouTube Music,
 Apple Music, Deezer, Tidal, SoundCloud, Jellyfin and Subsonic servers, playing local files, showing synced
 lyrics, on Linux, macOS and Windows.

@@ -2,23 +2,10 @@
 
 <img src="./.github/readme-icon.svg" alt="" width="60" height="60">
 
-<h1>Sonora</h1>
+<h1>MARQ</h1>
 
-<p align="center">
-  <a href="https://sonorahq.org/changelog">Changelog</a>
-  ·
-  <a href="https://sonorahq.org/docs">Docs</a>
-  ·
-  <a href="https://sonorahq.org/faq">FAQ</a>
-</p>
-
-[![Build](https://img.shields.io/github/actions/workflow/status/sonorahq/sonora/release.yml?style=flat-square&label=build)](https://github.com/sonorahq/sonora/actions/workflows/release.yml)
-[![License](https://img.shields.io/github/license/sonorahq/sonora?style=flat-square&label=license&cacheSeconds=3600)](./COPYING)
-![Installs](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fsonora-stats.nolight.dev%2Fcount&query=%24.count&label=Installs&color=blue&style=flat-square)
-\
-[![Discord](https://img.shields.io/badge/Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/a8N8Tx23rV)
-[![Matrix](https://img.shields.io/badge/Matrix-000000?style=for-the-badge&logo=matrix&logoColor=white)](https://matrix.to/#/#sonora:nolight.dev)
-[![Support us](https://img.shields.io/badge/Support_us-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/R5A72AGYNZ)
+[![Build](https://img.shields.io/github/actions/workflow/status/marcaroon/marq/ci.yml?style=flat-square&label=build)](https://github.com/marcaroon/marq/actions/workflows/ci.yml)
+[![License](https://img.shields.io/github/license/marcaroon/marq?style=flat-square&label=license&cacheSeconds=3600)](./COPYING)
 
 ### A native, familiar music streaming client
 
@@ -49,101 +36,41 @@ Stream from your favorite services and play local files — all in one **native*
 </div>
 
 > [!IMPORTANT]
-> **Sonora is not a piracy tool.**
+> **MARQ is not a piracy tool.**
 >
-> Sonora is not a platform for obtaining or sharing copyrighted material. We will not implement any functions that can be used to export decrypted streams, DRM licenses, content keys, or to convert protected streams into media files.
+> MARQ is not a platform for obtaining or sharing copyrighted material. We will not implement any functions that can be used to export decrypted streams, DRM licenses, content keys, or to convert protected streams into media files.
 >
-> Sonora is not designed to circumvent subscriptions or other restrictions put in place by music streaming platforms. If the service demands that you have a valid subscription in order to play back their tracks, so will Sonora.
+> MARQ is not designed to circumvent subscriptions or other restrictions put in place by music streaming platforms. If the service demands that you have a valid subscription in order to play back their tracks, so will MARQ.
 >
 > Features aimed at ripping, downloading, distributing, or gaining access to protected streaming content are out of scope for the project.
 
 ## Installation
 
-### macOS
+Builds are published on the [releases page](https://github.com/marcaroon/marq/releases/latest).
 
-Install with [Brew](https://brew.sh/):
+### From source
 
-```sh
-brew install --cask nolight132/tap/sonora
-```
-
-Or install the [disk image](https://github.com/sonorahq/sonora/releases/latest), which updates itself.
-
-### Linux
-
-#### Arch
-
-Install from the AUR with your AUR helper of choice:
+MARQ is a Cargo workspace built with the toolchain pinned in `rust-toolchain.toml`.
+`crates/widevine` compiles C++, so a C++ compiler is needed too.
 
 ```sh
-yay -S sonora-bin
+cargo run --locked --package marq
 ```
-
-Or:
-
-```sh
-yay -S sonora
-```
-
-#### Flatpak
-
-```sh
-flatpak install --user https://sonorahq.github.io/sonora/sonora.flatpakref
-```
-
-#### Snap
-
-Install from the [Snap Store](https://snapcraft.io/sonora): 
-
-```sh
-sudo snap install sonora
-```
-
-#### AppImage
-
-Download from the [latest release](https://github.com/sonorahq/sonora/releases/latest), make it executable and run
-it:
-
-```sh
-chmod +x sonora-*.AppImage
-./sonora-*.AppImage
-```
-
-#### Other distributions
-
-Some distributions package Sonora themselves. [Repology](https://repology.org/project/sonora/versions) lists them.
-
-[![Packaging status](https://repology.org/badge/vertical-allrepos/sonora.svg)](https://repology.org/project/sonora/versions)
 
 ### Nix
 
-Pick a channel with the input's ref and install `inputs.sonora.packages.${system}.default`:
-
 ```nix
-inputs.sonora.url = "github:sonorahq/sonora/stable";   # the latest release
-inputs.sonora.url = "github:sonorahq/sonora/nightly";  # the nightly
-inputs.sonora.url = "github:sonorahq/sonora";          # main
+inputs.marq.url = "github:marcaroon/marq";
 ```
 
-Every channel is built for x86_64-linux and aarch64-linux and pushed to a binary cache, and `stable` only moves to a
-release once its build is there. Trust the cache and Nix downloads Sonora instead of compiling it:
-
-```nix
-nix.settings = {
-  extra-substituters = [ "https://sonora.cachix.org" ];
-  extra-trusted-public-keys = [ "sonora.cachix.org-1:qbPeDsvZPbwUWHpQS5Oe0bjz5oHAVscHem+MCzwrc9Q=" ];
-};
-```
-
-Building from source on macOS needs Xcode added to the Nix store, because the shaders compile with Apple's Metal compiler.
-
-Configuration with NixOS or Home Manager is provided by the module under `programs.sonora`.
+Install `inputs.marq.packages.${system}.default`, or configure it with the NixOS or Home Manager
+module under `programs.marq`:
 
 ```nix
 { inputs, ... }: {
-  imports = [ inputs.sonora.nixosModules.default ]; # NixOS
-  # imports = [ inputs.sonora.homeModules.default ]; # Home Manager
-  programs.sonora = {
+  imports = [ inputs.marq.nixosModules.default ]; # NixOS
+  # imports = [ inputs.marq.homeModules.default ]; # Home Manager
+  programs.marq = {
     enable = true;
     settings = {
       general.provider = "youtube";
@@ -154,40 +81,8 @@ Configuration with NixOS or Home Manager is provided by the module under `progra
 }
 ```
 
-### Windows
-
-#### WinGet
-
-Install with [WinGet](https://github.com/microsoft/winget-cli), which comes with Windows 10 and 11:
-
-```powershell
-winget install SonoraHQ.Sonora
-```
-
-#### Installer
-
-Download and run the [installer](https://github.com/sonorahq/sonora/releases/latest/download/Sonora-Setup.exe),
-or the [ARM installer](https://github.com/sonorahq/sonora/releases/latest/download/Sonora-Setup-arm64.exe)
-on Windows on ARM.
-
-#### Portable
-
-Download the latest `windows-msvc.exe` for your architecture from [Releases](https://github.com/sonorahq/sonora/releases/latest).
-
-### Nightly
-
-[Nightly builds](https://github.com/sonorahq/sonora/releases/tag/nightly-build) are available.
-
-```sh
-brew install --cask nolight132/tap/sonora-nightly
-yay -S sonora-nightly-bin
-nix run github:sonorahq/sonora/nightly
-```
-
-## Community
-
-Feel free to join our [Discord](https://discord.gg/a8N8Tx23rV) server and [Matrix](https://matrix.to/#/#sonora:nolight.dev) space.
-Discord is the primary one, but we do have a Matrix bridge.
+Building on macOS needs Xcode added to the Nix store, because the shaders compile with Apple's
+Metal compiler.
 
 ## Translations
 
@@ -195,70 +90,52 @@ Discord is the primary one, but we do have a Matrix bridge.
 
 | Language | Translated | Coverage |
 | --- | --- | --- |
-| English (`en-US`) | 1694/1694 | 100% |
-| Deutsch (`de`) | 1428/1694 | 84% |
-| Español (`es`) | 1674/1694 | 99% |
-| Català (`ca`) | 1435/1694 | 85% |
-| Français (`fr`) | 1402/1694 | 83% |
-| Italiano (`it`) | 1402/1694 | 83% |
-| Bahasa Indonesia (`id`) | 1688/1694 | 100% |
-| 日本語 (`ja`) | 1402/1694 | 83% |
-| 한국어 (`ko`) | 1694/1694 | 100% |
-| Русский (`ru`) | 1479/1694 | 87% |
-| Українська (`uk`) | 1421/1694 | 84% |
-| Polski (`pl`) | 1402/1694 | 83% |
-| Čeština (`cs`) | 1503/1694 | 89% |
-| Português (Brasil) (`pt-BR`) | 1402/1694 | 83% |
-| Português (Portugal) (`pt-PT`) | 1402/1694 | 83% |
-| 简体中文 (`zh-CN`) | 1402/1694 | 83% |
-| 繁體中文 (`zh-TW`) | 1673/1694 | 99% |
-| Türkçe (`tr`) | 1694/1694 | 100% |
-| Shqip (`sq`) | 1402/1694 | 83% |
-| Tiếng Việt (`vi`) | 1402/1694 | 83% |
-| فارسی (`fa`) | 1688/1694 | 100% |
+| English (`en-US`) | 1693/1693 | 100% |
+| Deutsch (`de`) | 1427/1693 | 84% |
+| Español (`es`) | 1673/1693 | 99% |
+| Català (`ca`) | 1434/1693 | 85% |
+| Français (`fr`) | 1401/1693 | 83% |
+| Italiano (`it`) | 1401/1693 | 83% |
+| Bahasa Indonesia (`id`) | 1687/1693 | 100% |
+| 日本語 (`ja`) | 1401/1693 | 83% |
+| 한국어 (`ko`) | 1693/1693 | 100% |
+| Русский (`ru`) | 1478/1693 | 87% |
+| Українська (`uk`) | 1420/1693 | 84% |
+| Polski (`pl`) | 1401/1693 | 83% |
+| Čeština (`cs`) | 1502/1693 | 89% |
+| Português (Brasil) (`pt-BR`) | 1401/1693 | 83% |
+| Português (Portugal) (`pt-PT`) | 1401/1693 | 83% |
+| 简体中文 (`zh-CN`) | 1401/1693 | 83% |
+| 繁體中文 (`zh-TW`) | 1672/1693 | 99% |
+| Türkçe (`tr`) | 1693/1693 | 100% |
+| Shqip (`sq`) | 1401/1693 | 83% |
+| Tiếng Việt (`vi`) | 1401/1693 | 83% |
+| فارسی (`fa`) | 1687/1693 | 100% |
 
 <!-- i18n:end -->
 
-## Star History
-
-<a href="https://www.star-history.com/?repos=sonorahq%2Fsonora&type=date&logscale=&legend=top-left">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=sonorahq/sonora&type=date&theme=dark&legend=top-left" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=sonorahq/sonora&type=date&legend=top-left" />
-   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=sonorahq/sonora&type=date&legend=top-left" />
- </picture>
-</a>
-
 ## Credits
 
-Sonora is built with the help of some incredible open-source projects, including:
+MARQ is a fork of [Sonora](https://github.com/sonorahq/sonora), the native music streaming client
+by the Sonora contributors, and keeps its history and licence. It is built with the help of some
+incredible open-source projects, including:
 
-- [Zed](https://github.com/zed-industries/zed) — a wonderful editor (~~ab~~)used by all core team members. Conveniently provides `gpui` — their native Rust rendering stack.
-- [yt-dlp](https://github.com/yt-dlp/yt-dlp) — certain YouTube ideas implemented in [ytmusic-rs](https://github.com/sonorahq/ytmusic-rs) :)
+- [Zed](https://github.com/zed-industries/zed) — provides `gpui`, the native Rust rendering stack.
+- [yt-dlp](https://github.com/yt-dlp/yt-dlp) — certain YouTube ideas implemented in
+  [ytmusic-rs](https://github.com/marcaroon/ytmusic-rs).
 
-## Code signing policy
-
-Free code signing provided by [SignPath.io](https://signpath.io), certificate by
-[SignPath Foundation](https://signpath.org).
-
-The Windows executable and installer are built by GitHub Actions from this repository and signed
-through SignPath. The macOS app and disk image are built the same way, signed with Sonora's
-Developer ID certificate and notarized by Apple.
-
-- Reviewers: members of sonorahq
-- Approvers: [@nolight132](https://github.com/nolight132)
-
-What Sonora sends over the network, and to whom, is described in the
+What MARQ sends over the network, and to whom, is described in the
 [privacy policy](docs/PRIVACY.md).
 
 ## License
 
-Copyright (C) 2026 Sonora Contributors.
+Copyright (C) 2026 marcaroon.\
+Based on Sonora, Copyright (C) 2026 Sonora Contributors.
 
-Sonora is free software, released under the [GNU General Public License version
+MARQ is free software, released under the [GNU General Public License version
 3 or later](COPYING).
 
-Sonora is an unofficial client.
+MARQ is an unofficial client.
 
 The binary also embeds the [Inter](https://github.com/rsms/inter) typeface (SIL
 Open Font License 1.1) and four interchangeable icon sets:

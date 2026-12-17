@@ -246,7 +246,7 @@ impl CreditSection {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]
 pub enum ScanDepth {
     /// Trusts every folder whose modification time has not moved, so an edit in place goes
-    /// unnoticed. Startup and Sonora's own tag edits use it.
+    /// unnoticed. Startup and MARQ's own tag edits use it.
     #[default]
     Quick,
     /// The Refresh button. It means `Changed` when every folder sits on a local disk and `Quick`
@@ -488,12 +488,12 @@ fn share<T: Eq + Hash + ?Sized>(seen: &mut HashSet<Arc<T>>, value: &mut Arc<T>) 
     }
 }
 
-/// An internet radio station: a name and the address of a stream that never ends. Sonora keeps
+/// An internet radio station: a name and the address of a stream that never ends. MARQ keeps
 /// stations of its own, and a server such as Navidrome can list more.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct RadioStation {
-    /// Sonora's own id for a station it keeps, or the server's id for one the server lists.
+    /// MARQ's own id for a station it keeps, or the server's id for one the server lists.
     pub id: String,
     pub name: String,
     /// Where the stream plays from. It may name a `.pls` or `.m3u` file that points at the

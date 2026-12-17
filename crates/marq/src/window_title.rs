@@ -7,11 +7,11 @@
 
 use gpui::{AnyWindowHandle, App, Global, Subscription};
 use music::Track;
-use state::Sonora;
+use state::Marq;
 
 /// The name the window carries when nothing plays. It matches the title the window opens with,
 /// which is untranslated too.
-const APP_NAME: &str = "Sonora";
+const APP_NAME: &str = "MARQ";
 
 /// Holds the playback watch for the open window. Installing again for another window drops the
 /// old watch, so only the window on screen gets retitled.
@@ -24,7 +24,7 @@ impl Global for Installed {}
 /// Keeps the title of `window` in step with the track playback shows. Call it once per window
 /// open, after the window exists, so a window reopened from the tray picks up the current song.
 pub fn install(window: AnyWindowHandle, cx: &mut App) {
-    let playback = Sonora::global(cx).playback.clone();
+    let playback = Marq::global(cx).playback.clone();
     let mut last = Last::default();
     // The window is still being built here, so the first write waits until the frame is up.
     cx.defer(move |cx| publish(window, &mut Last::default(), cx));
@@ -68,7 +68,7 @@ impl Last {
 /// Writes the title for the track playback shows now, if it differs from the last one written.
 /// A failed write forgets the recorded title so the next playback change tries again.
 fn publish(window: AnyWindowHandle, last: &mut Last, cx: &mut App) {
-    let track = Sonora::global(cx).playback.read(cx).shown_track(cx);
+    let track = Marq::global(cx).playback.read(cx).shown_track(cx);
     let Some(title) = last.change(track.as_ref()) else {
         return;
     };
@@ -93,18 +93,18 @@ mod tests {
     #[test]
     fn a_playing_song_shows_its_title_and_artist_before_the_app_name() {
         let track = track("Blue Monday", "New Order");
-        assert_eq!(title(Some(&track)), "Blue Monday - New Order - Sonora");
+        assert_eq!(title(Some(&track)), "Blue Monday - New Order - MARQ");
     }
 
     #[test]
     fn a_song_without_an_artist_shows_its_title_and_the_app_name() {
         let track = track("Blue Monday", "");
-        assert_eq!(title(Some(&track)), "Blue Monday - Sonora");
+        assert_eq!(title(Some(&track)), "Blue Monday - MARQ");
     }
 
     #[test]
     fn nothing_playing_shows_the_app_name() {
-        assert_eq!(title(None), "Sonora");
+        assert_eq!(title(None), "MARQ");
     }
 
     #[test]
@@ -115,12 +115,12 @@ mod tests {
 
         assert_eq!(
             last.change(Some(&first)).as_deref(),
-            Some("Blue Monday - New Order - Sonora"),
+            Some("Blue Monday - New Order - MARQ"),
         );
         assert_eq!(last.change(Some(&first)), None);
         assert_eq!(
             last.change(Some(&second)).as_deref(),
-            Some("Dreams - Fleetwood Mac - Sonora"),
+            Some("Dreams - Fleetwood Mac - MARQ"),
         );
     }
 
@@ -130,7 +130,7 @@ mod tests {
         let song = track("Blue Monday", "New Order");
 
         assert!(last.change(Some(&song)).is_some());
-        assert_eq!(last.change(None).as_deref(), Some("Sonora"));
+        assert_eq!(last.change(None).as_deref(), Some("MARQ"));
         assert_eq!(last.change(None), None);
     }
 
@@ -143,7 +143,7 @@ mod tests {
         last.forget();
         assert_eq!(
             last.change(Some(&song)).as_deref(),
-            Some("Blue Monday - New Order - Sonora"),
+            Some("Blue Monday - New Order - MARQ"),
         );
     }
 }

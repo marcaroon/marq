@@ -1,4 +1,4 @@
-# sonora
+# MARQ
 
 A native, familiar music streaming client.
 
@@ -9,7 +9,7 @@ Cargo workspace, edition 2024, resolver 3.
 
 ```
 crates/
-  sonora/     binary: main, window, actions, asset registry, HTTP client shim, tray, dock
+  marq/     binary: main, window, actions, asset registry, HTTP client shim, tray, dock
   views/      screens, shells (Workspace, FullscreenView) and app chrome
   state/      GPUI entities holding app state, and all async orchestration
   logic/      what the app decides about listening: play order, station rules, lyrics lookup (no GPUI)
@@ -43,9 +43,9 @@ crates/
 Dependency direction is strict. Do not create a back edge:
 
 ```
-sonora → views → state → logic → lyrics → music → sound
-         sonora → providers → engine → music, sound
-         sonora → lyric-sources → lyrics
+marq → views → state → logic → lyrics → music → sound
+         marq → providers → engine → music, sound
+         marq → lyric-sources → lyrics
          providers, state, views → lyrics
          state → artwork → music
          spotify → soloist → music
@@ -59,7 +59,7 @@ sonora → views → state → logic → lyrics → music → sound
 ```
 
 - `state` and `views` see only the traits and models of `music`, never a provider crate, so a
-  change to a provider rebuilds that provider and `sonora` alone. Only `sonora/src/main.rs` names
+  change to a provider rebuilds that provider and `marq` alone. Only `marq/src/main.rs` names
   a concrete provider. Soloist, scrobbling, lyrics and cover lookup are not providers, so `state`
   and `views` reach them as the `soloist`, `scrobble`, `lyrics` and `artwork` crates.
 - A provider never depends on another provider. What two of them share goes into `music`, into
@@ -136,7 +136,7 @@ sonora → views → state → logic → lyrics → music → sound
   artist, playlist or genre an `ItemId`, and anything else gets an enum or a struct of its own
   (`state::Subject`, `station::Next`, `ui::DragOrigin`, `PinTarget { kind, id }`). Code asks
   the type: `id.is_local()`, `Shelf::of(&id)`, `match`. Text exists only at a boundary (storage,
-  Sonora Sessions, router destinations, the command line, JSON) and is read back once there by
+  MARQ Sessions, router destinations, the command line, JSON) and is read back once there by
   the type's own reader: `TrackId::from`, `ItemId::read`, `state::pinned_item`,
   `state::pinned_track`. A value made inside the app is built with its constructor
   (`ItemId::provider`, `ItemId::local`, `Shelf::id`), never from text. A provider crate reads its
@@ -172,8 +172,8 @@ sonora → views → state → logic → lyrics → music → sound
 
 ```sh
 nix develop                    # or direnv allow
-cargo run --locked --package sonora
-RUSTC_WRAPPER= dx serve --hot-patch --package sonora --features hot-reload   # hot reload
+cargo run --locked --package marq
+RUSTC_WRAPPER= dx serve --hot-patch --package marq --features hot-reload   # hot reload
 cargo fmt
 cargo check --workspace
 cargo test --workspace
@@ -182,7 +182,7 @@ cargo clippy --workspace --all-targets
 
 The devShell brings cargo, clippy and rustfmt of the pinned `rust-toolchain.toml`. The flake's
 default package compiles the working tree. CI caches the `stable` branch, the `nightly` branch and
-main on sonora.cachix.org.
+main on marq.cachix.org.
 Linking uses the toolchain's default linker, rust-lld on `x86_64-unknown-linux-gnu`. To link with
 mold instead, set `CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS="-C link-arg=-fuse-ld=mold"` in
 your own environment and keep it out of the repository, since packagers build without mold.
@@ -198,12 +198,12 @@ module-local `type` alias rather than a `type_complexity` warning. The one `#[al
 
 ## Patching gpui
 
-`gpui` comes from the `sonorahq/gpui` fork, pinned by `rev`. To change it, clone the fork into
+`gpui` comes from the `marcaroon/gpui` fork, pinned by `rev`. To change it, clone the fork into
 the ignored `vendor/gpui` (never a submodule), branch off `master`, and point Cargo at it while
 you work:
 
 ```toml
-[patch."https://github.com/sonorahq/gpui"]
+[patch."https://github.com/marcaroon/gpui"]
 gpui = { path = "vendor/gpui/crates/gpui" }
 gpui_platform = { path = "vendor/gpui/crates/gpui_platform" }
 ```
@@ -230,7 +230,7 @@ is never committed.
 
 Conventional Commits: `type(scope): description`, imperative, lowercase, no trailing period, no
 body. Scopes in use: `views`, `ui`, `music`, `state`, `playback`, `player`, `settings`, `router`,
-`local`, `sonora`, `nix`.
+`local`, `marq`, `nix`.
 
 ## Pull requests
 
@@ -255,6 +255,6 @@ nobody can see needs none.
 
 `CHANGELOG.md` follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Add to
 `## [Unreleased]` as features land, under `Added`, `Changed` or `Fixed`. Each entry is one line
-of about ten words at most saying what someone using Sonora can now do, since the notes are posted
+of about ten words at most saying what someone using MARQ can now do, since the notes are posted
 to Discord. Leave out implementation details and any work no user can observe. Cutting a release is
-the `release-sonora` skill.
+the `release-marq` skill.

@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>io.github.nolight132.sonora</id>
+  <id>io.github.marcaroon.marq</id>
 
-  <name>Sonora</name>
-  <developer id="io.github.nolight132">
-    <name>nolight132</name>
+  <name>MARQ</name>
+  <developer id="io.github.marcaroon">
+    <name>marcaroon</name>
   </developer>
   <keywords>
     <keyword>music</keyword>
@@ -16,7 +16,7 @@
 
   <metadata_license>MIT</metadata_license>
   <project_license>GPL-3.0-or-later</project_license>
-  <url type="homepage">https://github.com/sonorahq/sonora</url>
+  <url type="homepage">https://github.com/marcaroon/marq</url>
 
   <supports>
     <control>pointing</control>
@@ -26,7 +26,7 @@
 
   <description>
     <p>
-      Sonora streams Spotify and YouTube Music and plays your local files from one native
+      MARQ streams Spotify and YouTube Music and plays your local files from one native
       desktop app built with Rust and GPUI, with lyrics, artist pages, playlists, and
       system media controls.
     </p>
@@ -55,7 +55,7 @@
     <release version="@VERSION@" date="@DATE@" />
   </releases>
 
-  <launchable type="desktop-id">io.github.nolight132.sonora.desktop</launchable>
+  <launchable type="desktop-id">io.github.marcaroon.marq.desktop</launchable>
 
   <screenshots>
     <screenshot type="default">

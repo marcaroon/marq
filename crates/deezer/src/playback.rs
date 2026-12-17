@@ -63,7 +63,7 @@ struct Facts {
     effective_id: String,
     duration_s: Option<u64>,
     lufs: Option<f32>,
-    /// The `get_url` format the kept stream was served in. Missing from what an older Sonora
+    /// The `get_url` format the kept stream was served in. Missing from what an older MARQ
     /// kept.
     format: Option<String>,
 }

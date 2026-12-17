@@ -17,13 +17,13 @@ use crate::shared::row_button::RowButton as _;
 /// How large the app icon stands, in covers.
 const MARK_TILE: f32 = 0.5;
 /// The app icon as this platform shows it, registered by the binary's asset source.
-const APP_ICON: &str = "brand/sonora.svg";
+const APP_ICON: &str = "brand/marq.svg";
 /// How large a team member's avatar draws, as a share of a list thumbnail.
 const AVATAR: f32 = 1.2;
 const LICENSE_URL: &str = "https://www.gnu.org/licenses/gpl-3.0.html";
-const SOURCE_URL: &str = "https://github.com/sonorahq/sonora";
-const CONTRIBUTORS_URL: &str = "https://github.com/sonorahq/sonora/graphs/contributors";
-const AI_URL: &str = "https://sonorahq.org/docs/ai";
+const SOURCE_URL: &str = "https://github.com/marcaroon/marq";
+const CONTRIBUTORS_URL: &str = "https://github.com/marcaroon/marq/graphs/contributors";
+const AI_URL: &str = "https://github.com/marcaroon/marq/blob/main/.github/CONTRIBUTING.md";
 /// How many faces stand for the contributors outside the team.
 const FACES: usize = 6;
 /// How large a face in the stack of other contributors draws, as a share of a list thumbnail.
@@ -42,16 +42,12 @@ struct Member {
 #[derive(Clone, Copy)]
 enum Role {
     LeadMaintainer,
-    Maintainer,
-    Contributor,
 }
 
 impl Role {
     fn label(self) -> SharedString {
         match self {
             Self::LeadMaintainer => t!("settings-role-lead-maintainer"),
-            Self::Maintainer => t!("settings-role-maintainer"),
-            Self::Contributor => t!("settings-role-contributor"),
         }
     }
 }
@@ -67,13 +63,7 @@ macro_rules! member {
     };
 }
 
-const MEMBERS: [Member; 5] = [
-    member!("nolight132", Role::LeadMaintainer),
-    member!("zxsleebu", Role::Maintainer),
-    member!("fx-got", Role::Maintainer),
-    member!("Makakashan", Role::Contributor),
-    member!("imizgun", Role::Contributor),
-];
+const MEMBERS: [Member; 1] = [member!("marcaroon", Role::LeadMaintainer)];
 
 impl SettingsView {
     pub(super) fn about_groups(&self) -> Vec<Group> {
@@ -260,7 +250,7 @@ impl SettingsView {
             .gap_5()
             .child(img(APP_ICON).size(tile).flex_none())
             .child(
-                Label::new(t!("common-sonora"))
+                Label::new(t!("common-marq"))
                     .title()
                     .heading("settings-about-name", 2),
             )
@@ -278,7 +268,7 @@ impl SettingsView {
             .child(t!("settings-notice"))
     }
 
-    /// The people behind Sonora in one row beside the name of the list, each an avatar over
+    /// The people behind MARQ in one row beside the name of the list, each an avatar over
     /// their login that asks before opening their GitHub profile. Their roles are left to screen
     /// readers, which hear them as each link's description. Everyone else who contributed is
     /// counted under them once GitHub has named them, which the first showing asks it for.
@@ -412,10 +402,10 @@ fn others(contributors: &Contributors, cx: &Context<SettingsView>) -> Option<imp
     Some(pill)
 }
 
-/// Notepad on Windows refuses a file that Sonora still writes to, so the button opens a copy.
+/// Notepad on Windows refuses a file that MARQ still writes to, so the button opens a copy.
 /// `File::open` shares write access, and `fs::copy` documents no share mode.
 fn snapshot(log: &Path) -> io::Result<PathBuf> {
-    let copy = log.with_file_name("sonora.copy.log");
+    let copy = log.with_file_name("marq.copy.log");
     io::copy(&mut File::open(log)?, &mut File::create(&copy)?)?;
     Ok(copy)
 }

@@ -1,4 +1,4 @@
-//! Where the Sonora Sessions server is: the official one, or one the listener runs, whose address
+//! Where the MARQ Sessions server is: the official one, or one the listener runs, whose address
 //! is read leniently and checked before it is trusted.
 
 use std::time::Duration;
@@ -7,10 +7,10 @@ use anyhow::{Context as _, Result, bail};
 use reqwest::Url;
 
 /// The official server.
-pub(crate) const OFFICIAL: &str = "wss://sessions.sonorahq.org/ws";
+pub(crate) const OFFICIAL: &str = "wss://sessions.marq.invalid/ws";
 /// Points the app at another server whatever the settings say, as one run locally while working
 /// on it.
-pub(crate) const VARIABLE: &str = "SONORA_SESSION_SERVER";
+pub(crate) const VARIABLE: &str = "MARQ_SESSION_SERVER";
 /// How long a health check waits for an answer.
 const PATIENCE: Duration = Duration::from_secs(6);
 
@@ -60,7 +60,7 @@ pub(crate) async fn check(http: reqwest::Client, socket: Url) -> Result<()> {
     }
     let body = answer.text().await.context("cannot read the answer")?;
     if body.trim() != "ok" {
-        bail!("the server does not answer as a Sonora Sessions server");
+        bail!("the server does not answer as a MARQ Sessions server");
     }
     Ok(())
 }

@@ -8,7 +8,7 @@ use gpui::{
 };
 use gpui::{Window, deferred, div};
 use input::WORKSPACE_CONTEXT;
-use state::{AppSettings, Playback, Queue, SideTab, Sonora};
+use state::{AppSettings, Marq, Playback, Queue, SideTab};
 use ui::{
     Activate, ActiveTheme as _, Deselect, Entrance, Listing, PageDown, PageUp, Remove,
     SelectAllRows, SelectFirst, SelectLast, SelectNext, SelectPrevious, Sprung, Veiled as _,
@@ -103,7 +103,7 @@ impl Workspace {
             .detach();
         cx.observe(&sidebar, |_, _, cx| cx.notify()).detach();
         cx.observe(&sidebar_right, |_, _, cx| cx.notify()).detach();
-        let settings = Sonora::global(cx).settings.clone();
+        let settings = Marq::global(cx).settings.clone();
         cx.observe(&settings, |_, _, cx| cx.notify()).detach();
 
         Self {

@@ -35,12 +35,12 @@ const MAX_IMAGE_UTF16_UNITS: usize = 300;
 const MAX_LINK_UTF16_UNITS: usize = 256;
 /// What the status says when it names the music rather than a service.
 const MUSIC: &str = "Music";
-/// The key of Sonora's icon among the images uploaded to the Discord application, and its
+/// The key of MARQ's icon among the images uploaded to the Discord application, and its
 /// tooltip.
-const SONORA_KEY: &str = "sonora";
-const SONORA: &str = "Sonora";
-/// Where the Sonora button sends a friend who presses it.
-const SONORA_URL: &str = "https://sonorahq.org";
+const MARQ_KEY: &str = "marq";
+const MARQ: &str = "MARQ";
+/// Where the MARQ button sends a friend who presses it.
+const MARQ_URL: &str = "https://github.com/marcaroon/marq";
 /// How long an uploaded cover is shown before it is uploaded again. The cover server keeps it for
 /// three hours, so a status that runs longer never points at a picture that has gone.
 const UPLOAD_FRESH: Duration = Duration::from_secs(150 * 60);
@@ -77,7 +77,7 @@ enum Shown {
 
 #[derive(Clone, Debug, PartialEq)]
 struct Presence {
-    /// What the status calls itself, or `None` for Discord's own name, which is Sonora.
+    /// What the status calls itself, or `None` for Discord's own name, which is MARQ.
     listening: Option<String>,
     badge: Option<Badge>,
     details: String,
@@ -496,9 +496,9 @@ impl Discord {
         match choice {
             DiscordBadge::Off => None,
             DiscordBadge::Provider => provider_badge(),
-            DiscordBadge::Sonora => Some(Badge {
-                image: SONORA_KEY.to_owned(),
-                text: SONORA.to_owned(),
+            DiscordBadge::Marq => Some(Badge {
+                image: MARQ_KEY.to_owned(),
+                text: MARQ.to_owned(),
             }),
             DiscordBadge::Artist => {
                 let artist = (!hidden && provider.is_some_and(|provider| provider.public_art()))
@@ -517,7 +517,7 @@ impl Discord {
                 match picture {
                     Some(image) => Some(Badge {
                         image,
-                        text: fit_text(name).unwrap_or_else(|| SONORA.to_owned()),
+                        text: fit_text(name).unwrap_or_else(|| MARQ.to_owned()),
                     }),
                     None => provider_badge(),
                 }
@@ -859,10 +859,10 @@ fn buttons(
             url,
         });
     }
-    if settings.discord_sonora_button() {
+    if settings.discord_marq_button() {
         buttons.push(Button {
-            label: "Get Sonora".to_string(),
-            url: SONORA_URL.to_string(),
+            label: "Get MARQ".to_string(),
+            url: MARQ_URL.to_string(),
         });
     }
     (!buttons.is_empty()).then_some(buttons)
@@ -915,13 +915,13 @@ fn shareable(url: &str) -> bool {
 }
 
 /// What the status calls itself for `name`, or `None` to leave Discord's own name, which is
-/// Sonora. `provider` is what the provider the track came from calls listening to it. A value
+/// MARQ. `provider` is what the provider the track came from calls listening to it. A value
 /// the track leaves empty, such as an album artist the provider does not name, says Music
 /// rather than borrowing another field.
 fn listening(name: DiscordName, track: &Track, provider: &str) -> Option<String> {
     let music = || Some(MUSIC.to_owned());
     match name {
-        DiscordName::Sonora => None,
+        DiscordName::Marq => None,
         DiscordName::Provider => Some(provider.to_owned()),
         DiscordName::Music => music(),
         DiscordName::Title => fit_text(&track.name).or_else(music),
